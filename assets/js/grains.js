@@ -1,8 +1,9 @@
 // Grains in the home hero, on two canvases:
 //   - canvas.grains: the <h1 class="hero-title"> sampled at its exact size and position;
 //   - canvas.field: dense δ glyphs (Noto Serif) in the background: a huge one as tall as the
-//     hero, at its left edge with about two thirds of it showing; and two smaller, tilted δs on
-//     the right side, placed mostly clear of the cache card, the stats, the text, and each other. The placement is the same on every load; the δs do not change or move on
+//     hero, at its left edge with about two thirds of it showing; and on the right side a
+//     capital Δ (upper, tilted counterclockwise) and a smaller δ (lower, tilted clockwise),
+//     placed mostly clear of the cache card, the stats, the text, and each other. The placement is the same on every load; the δs do not change or move on
 //     their own.
 // Every grain has a home and a spring back to it. Moving the pointer scatters the grains
 // around it; then they gather again. Only pointer movement interacts. With
@@ -147,20 +148,21 @@
   var DENSITY = 2.6;   // px between grains in the shapes
 
   // filled shapes, as lists of grain homes around (cx, cy)
-  // the δ glyph, sampled into homes centered on (0, 0) and `height` px tall
-  function deltaGlyph(height) {
+  // a glyph (δ by default), sampled into homes centered on (0, 0) and `height` px tall
+  function deltaGlyph(height, ch) {
+    ch = ch || "δ";
     var o = document.createElement("canvas").getContext("2d");
     o.font = DELTA_FONT.replace("{size}", 200);
-    var m = o.measureText("δ");
+    var m = o.measureText(ch);
     var size = 200 * height / Math.max(1, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
     o.font = DELTA_FONT.replace("{size}", size.toFixed(1));
-    m = o.measureText("δ");
+    m = o.measureText(ch);
     var gw = Math.ceil(m.actualBoundingBoxLeft + m.actualBoundingBoxRight), gh = Math.ceil(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
     var off = document.createElement("canvas");
     off.width = gw + 8; off.height = gh + 8;
     var c = off.getContext("2d");
     c.font = o.font; c.fillStyle = "#fff";
-    c.fillText("δ", 4 + m.actualBoundingBoxLeft, 4 + m.actualBoundingBoxAscent);
+    c.fillText(ch, 4 + m.actualBoundingBoxLeft, 4 + m.actualBoundingBoxAscent);
     var data;
     try { data = c.getImageData(0, 0, off.width, off.height).data; } catch (e) { return { pts: [], width: 0 }; }
     var pts = [];
@@ -172,8 +174,9 @@
     }
     return { pts: pts, width: off.width };
   }
-  // the δs on the right side: [height as a fraction of the hero's, tilt in degrees]
-  var RIGHT_DELTAS = [[0.42, -12], [0.24, 18]];
+  // the glyphs on the right side: [height as a fraction of the hero's, tilt in degrees
+  // (positive is clockwise), glyph]; the first is placed lower and the second higher
+  var RIGHT_DELTAS = [[0.42, 12, "δ"], [0.24, -18, "Δ"]];
 
   // a deterministic spot for a δ of `height` px, mostly clear of the card and of `taken`
   function placeDelta(height, rects, taken, seed) {
@@ -210,7 +213,7 @@
     var glyph = deltaGlyph(H * 0.94), shift = glyph.width * 0.1;
     glyph.pts.forEach(function (p) { var x = p[0] + shift; if (x >= 0) homes.push([x, H * 0.5 + p[1]]); });
 
-    // the right side: two smaller, tilted δs
+    // the right side: a capital Δ and a smaller δ, tilted
     function rectsOf(selector) {
       return Array.prototype.map.call(hero.querySelectorAll(selector), function (el) {
         var r = el.getBoundingClientRect();
@@ -223,7 +226,7 @@
       var h = H * spec[0], spot = placeDelta(h, avoid, taken, 1000 + k * 977);
       taken.push(spot);
       var a = spec[1] * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
-      deltaGlyph(h).pts.forEach(function (p) {
+      deltaGlyph(h, spec[2]).pts.forEach(function (p) {
         var x = spot[0] + p[0] * cos - p[1] * sin, y = spot[1] + p[0] * sin + p[1] * cos;
         if (x >= 0 && x <= W && y >= 0 && y <= H) homes.push([x, y]);
       });
@@ -300,7 +303,7 @@
     new IntersectionObserver(function (entries) { setRunning(entries[0].isIntersecting); }).observe(hero);
   }
   if (document.fonts && document.fonts.ready) {
-    var deltaFont = document.fonts.load(DELTA_FONT.replace("{size}", 100), "δ").catch(function () {});
+    var deltaFont = document.fonts.load(DELTA_FONT.replace("{size}", 100), "δΔ").catch(function () {});
     Promise.all([document.fonts.ready, deltaFont]).then(start);
     setTimeout(start, 1600);
   } else {
