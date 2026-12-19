@@ -1,0 +1,63 @@
+:root{
+  --ground:#16130e;
+  --bone:#efe6d4;
+  --accent:#ffb000;      /* marigold — the one saturated accent */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:var(--ground);
+  color:var(--bone);
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* film grain */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;z-index:5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#stage{position:fixed;inset:0;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+#field{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* the no-JS word: huge, centred, legible at first paint.
+   JS samples this exact word into grains, then fades the solid type
+   to a faint ghost the grains gather over. */
+#word{
+  position:absolute;left:0;right:0;top:47%;
+  transform:translateY(-50%);
+  text-align:center;
+  font-family:"Playfair Display",Georgia,serif;
+  font-weight:900;
+  font-size:19vw;line-height:.95;letter-spacing:-.015em;
+  color:var(--bone);
+  pointer-events:none;
+  z-index:1;
+}
+body.live #word{opacity:0}
+
+.meta{position:absolute;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;z-index:4}
+.meta-tl{top:22px;left:26px}
+.meta-tr{top:22px;right:26px;text-align:right}
+.meta-bl{bottom:22px;left:26px;max-width:42vw}
+.meta-br{bottom:22px;right:26px;text-align:right;max-width:42vw;opacity:1}
+
+#state{
+  position:absolute;left:0;right:0;top:71%;
+  text-align:center;
+  font-family:"Playfair Display",Georgia,serif;
+  font-style:italic;font-weight:800;
+  font-size:clamp(20px,3.2vw,40px);
+  color:var(--accent);
+  pointer-events:none;z-index:4;
+}
+
+@media (max-width:640px){
+  #word{font-size:21vw}
+  .meta-bl{display:none}
+  .meta-br{max-width:70vw}
+  #state{top:64%}
+}
+@media (prefers-reduced-motion:reduce){
+  #state{color:var(--bone)}
+}

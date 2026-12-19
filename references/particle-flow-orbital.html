@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital Particle Flow Background</title>
+<style>
+  .flow-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 85% 30%, #E9E5FF 0%, transparent 48%),
+                radial-gradient(ellipse at 95% 100%, #DDF5FC 0%, transparent 60%),
+                #F5F7FF;
+  }
+  .particle-flow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent 0%, #0002 22%, #0009 46%, #000 75%);
+  }
+  @media (max-width: 640px) {
+    .particle-flow { opacity: 0.68; mask-image: linear-gradient(110deg, #0002, #000); }
+  }
+  .flow-hero.flow-dragging { cursor: grabbing; }
+  .flow-content {
+    position: relative;
+    z-index: 1;
+  }
+  /* Demo content — remove these rules when integrating. */
+  body { margin: 0; font-family: system-ui, sans-serif; color: #172554; }
+  .demo { min-height: 82vh; display: flex; flex-direction: column; justify-content: center; padding: 0 8vw; }
+  .demo h1 { font-size: clamp(4rem, 10vw, 8rem); margin: 0; line-height: 1; letter-spacing: -.055em; color: #3155D9; }
+  .demo p { font-size: clamp(1rem, 2vw, 1.3rem); max-width: 460px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<section class="flow-hero">
+  <canvas class="particle-flow" aria-hidden="true"></canvas>
+  <div class="flow-content demo">
+    <h1>Sable</h1>
+    <p>Incremental cache eviction for modern vSwitches.</p>
+  </div>
+</section>
+<script>
+(() => {
+  const hero = document.querySelector('.flow-hero');
+  const canvas = hero.querySelector('.particle-flow');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return;
+
+  const CONFIG = {
+    rotationSpeed: 0.58,    // radians/second: one complete roll ~11 seconds
+    twist: 1.17,            // turns woven along the length of the vortex
+    interactionRadius: 180,
+    pointerForce: 90,
+    dragSensitivity: 0.005,
+    flowSpeed: 1.2,
+    intensity: 1.18,
+  };
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const rgb = (a, b, t) => a.map((v, i) => Math.round(mix(v, b[i], t))).join(',');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const target = { x: 0, y: 0, presence: 0 };
+  const mouse = { x: 0, y: 0, presence: 0 };
+  const orbit = { yaw: 0, pitch: 0, roll: 0, vy: 0, vp: 0, vr: 0 };
+  const view = { yaw: 0, pitch: 0, roll: 0 };
+  const pulses = [];
+  let drag = null, time = 0, last = 0, frame = 0;
+  let width = 1, height = 1, visible = true;
+  let seed = 71;
+  const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
+
+  // Three wide outer ribbons and three smaller inner ribbons. The ribbons
+  // rotate about the same curved axis, forming a coherent 3D braided vortex.
+  const palettes = [
+    [[55,90,245], [124,58,237]],
+    [[5,181,214], [32,109,241]],
+    [[126,61,230], [89,102,245]],
+  ];
+  const ribbons = Array.from({ length: 6 }, (_, i) => {
+    const inner = i >= 3;
+    const palette = palettes[i % 3];
+    return {
+      phase: (i % 3) * TAU / 3 + (inner ? Math.PI / 3 : 0),
+      count: inner ? 12 : 22,
+      radius: inner ? 0.32 : 0.62,
+      angularWidth: inner ? 0.70 : 0.78,
+      inner, colorA: palette[0], colorB: palette[1],
+    };
+  });
+  const streams = ribbons.flatMap((ribbon, ri) =>
+    Array.from({ length: ribbon.count }, (_, i) => {
+      const lane = i / (ribbon.count - 1) - 0.5;
+      const count = ribbon.inner ? 10 : 13;
+      return {
+        ribbon, lane, ri,
+        color: rgb(ribbon.colorA, ribbon.colorB, i / (ribbon.count - 1)),
+        speed: (0.045 + (ribbon.inner ? 0.018 : 0) + (lane + 0.5) * 0.009),
+        dots: Array.from({ length: count }, (_, k) => ({
+          offset: (k + 0.20 + random() * 0.6) / count,
+          size: 0.45 + random() * 1.17,
+          alpha: 0.38 + random() * 0.52,
+        })),
+      };
+    })
+  );
+
+  function resize() {
+    const r = hero.getBoundingClientRect();
+    width = Math.max(1, r.width); height = Math.max(1, r.height);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!visible || reduced.matches) draw(time);
+  }
+
+  function project(u, ribbon, lane, camera) {
+    // Continuous axial rotation plus a spatial twist — not just parallax.
+    const wave = u * TAU * 0.88 - time * 0.115;
+    const spin = time * CONFIG.rotationSpeed + view.roll;
+    const angle = u * TAU * CONFIG.twist + ribbon.phase + spin
+                + lane * ribbon.angularWidth + 0.16 * Math.sin(wave);
+    const radius = ribbon.radius * (0.83 + 0.22 * Math.sin(Math.PI * u))
+                 + 0.045 * Math.cos(wave * 1.7) + lane * (ribbon.inner ? 0.07 : 0.105);
+
+    let x = (u - 0.5) * 4.35;
+    let y = Math.cos(angle) * radius + 0.16 * Math.sin(wave + 0.25);
+    let z = Math.sin(angle) * radius + 0.12 * Math.cos(wave + 0.45);
+    // Slightly broader sheets toward the centre make the silhouette sculptural.
+    [x, z] = [x * camera.cy + z * camera.sy, -x * camera.sy + z * camera.cy];
+    [y, z] = [y * camera.cx - z * camera.sx, y * camera.sx + z * camera.cx];
+    [x, y] = [x * camera.cz - y * camera.sz, x * camera.sz + y * camera.cz];
+    const depth = 4.35 / (4.35 + z);
+    let px = camera.centerX + x * camera.scale * depth;
+    let py = camera.centerY + y * camera.scale * depth;
+
+    const dx = px - camera.mx, dy = py - camera.my;
+    const sigma = Math.min(CONFIG.interactionRadius, Math.max(90, height * 0.3));
+    const proximity = Math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma)) * mouse.presence;
+    const bend = CONFIG.pointerForce * proximity;
+    px += bend * 0.25 * dx / sigma;
+    py += bend * dy / sigma;
+    return { x: px, y: py, depth, proximity, z };
+  }
+
+  function pulseStrength(p, u) {
+    let q = 0;
+    for (const pulse of pulses) {
+      const age = time - pulse.start;
+      if (age < 0 || age > 2.7) continue;
+      const dx = (u - pulse.u - age * 0.29) / 0.035;
+      const dy = (p.y - pulse.y * height) / Math.max(130, height * 0.38);
+      q = Math.max(q, Math.exp(-0.5 * (dx * dx + dy * dy)) * Math.exp(-age * 0.38));
+    }
+    return q;
+  }
+
+  function draw(t) {
+    time = t;
+    ctx.clearRect(0, 0, width, height);
+    mouse.x = mix(mouse.x, target.x, 0.08);
+    mouse.y = mix(mouse.y, target.y, 0.08);
+    mouse.presence = mix(mouse.presence, target.presence, 0.10);
+    view.yaw = mix(view.yaw, orbit.yaw, 0.12);
+    view.pitch = mix(view.pitch, orbit.pitch, 0.12);
+    view.roll = mix(view.roll, orbit.roll, 0.12);
+    const yaw = -0.13 + 0.13 * Math.sin(t * 0.27) + view.yaw + mouse.x * mouse.presence * 0.25;
+    const pitch = 0.12 + 0.11 * Math.sin(t * 0.21) + view.pitch + mouse.y * mouse.presence * 0.20;
+    const screenRoll = -0.14 + 0.045 * Math.sin(t * 0.31);
+    const camera = {
+      cy: Math.cos(yaw), sy: Math.sin(yaw),
+      cx: Math.cos(pitch), sx: Math.sin(pitch),
+      cz: Math.cos(screenRoll), sz: Math.sin(screenRoll),
+      mx: (mouse.x + 1) * width * 0.5, my: (mouse.y + 1) * height * 0.5,
+      centerX: width * 0.62, centerY: height * 0.52,
+      scale: Math.min(width, height * 1.85) * 0.39,
+    };
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const segments = width < 700 ? 52 : 80;
+    const active = width < 700 ? streams.filter((s, i) => i % 2 === 0) : streams;
+
+    // Wash the extents of each ribbon very lightly, adding depth without a grid.
+    const orderedRibbons = ribbons.slice().sort((a, b) =>
+      project(0.53, b, 0, camera).z - project(0.53, a, 0, camera).z);
+    for (const ribbon of orderedRibbons) {
+      ctx.beginPath();
+      for (let j = 0; j <= segments; j++) {
+        const p = project(j / segments, ribbon, -0.5, camera);
+        if (j === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      for (let j = segments; j >= 0; j--) {
+        const p = project(j / segments, ribbon, 0.5, camera);
+        ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+      const wash = ctx.createLinearGradient(width * 0.22, 0, width, height);
+      wash.addColorStop(0, `rgba(${ribbon.colorA.join(',')},0.014)`);
+      wash.addColorStop(1, `rgba(${ribbon.colorB.join(',')},${ribbon.inner ? 0.024 : 0.052})`);
+      ctx.fillStyle = wash; ctx.fill();
+    }
+
+    // Use depth-dependent strokes in short continuous sections.
+    const packets = [];
+    for (const s of active) {
+      const points = Array.from({ length: segments + 1 }, (_, j) => project(j / segments, s.ribbon, s.lane, camera));
+      const chunk = 10;
+      for (let lo = 0; lo < segments; lo += chunk) {
+        const hi = Math.min(lo + chunk, segments), mid = points[(lo + hi) >> 1];
+        const near = clamp((mid.depth - 0.73) / 0.55, 0, 1);
+        ctx.beginPath(); ctx.moveTo(points[lo].x, points[lo].y);
+        for (let j = lo + 1; j <= hi; j++) ctx.lineTo(points[j].x, points[j].y);
+        const alpha = (0.052 + near * 0.115 + mid.proximity * 0.10) * CONFIG.intensity;
+        ctx.strokeStyle = `rgba(${s.color},${alpha * (s.ribbon.inner ? 0.75 : 1)})`;
+        ctx.lineWidth = 0.48 + 0.38 * near; ctx.stroke();
+      }
+      for (const dot of s.dots) {
+        const u = (dot.offset + t * s.speed * CONFIG.flowSpeed) % 1;
+        const p = project(u, s.ribbon, s.lane, camera);
+        const pulse = pulseStrength(p, u);
+        const focus = clamp(p.proximity + pulse, 0, 1.3);
+        const near = clamp((p.depth - 0.73) / 0.55, 0, 1);
+        const fade = Math.min(1, u * 13, (1 - u) * 13);
+        const alpha = clamp((dot.alpha + focus * 0.58) * fade * (0.52 + 0.48 * near) * CONFIG.intensity, 0, 1);
+        const radius = dot.size * p.depth * (1 + 0.72 * focus);
+        const trail = 0.008 + 0.020 * focus + 0.004 * near;
+        const tail = u > trail ? project(u - trail, s.ribbon, s.lane, camera) : null;
+        packets.push({ p, tail, radius, alpha, pulse, color: s.color });
+      }
+    }
+    // Perspective depth ordering: foreground packets pass in front of others.
+    packets.sort((a, b) => b.p.z - a.p.z);
+    for (const d of packets) {
+      const color = d.pulse > 0.34 ? '245,158,11' : d.color;
+      if (d.tail) {
+        ctx.beginPath(); ctx.moveTo(d.tail.x, d.tail.y); ctx.lineTo(d.p.x, d.p.y);
+        ctx.strokeStyle = `rgba(${color},${d.alpha * 0.43})`;
+        ctx.lineWidth = Math.max(0.55, d.radius * 0.82); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(d.p.x, d.p.y, d.radius, 0, TAU);
+      ctx.fillStyle = `rgba(${color},${d.alpha})`; ctx.fill();
+    }
+    while (pulses.length && time - pulses[0].start > 2.7) pulses.shift();
+  }
+
+  function tick(now) {
+    if (!visible || reduced.matches) return;
+    const elapsed = last ? now - last : 16.7;
+    if (elapsed >= 14) {
+      const dt = Math.min(elapsed, 50) / 1000;
+      time += dt; last = now;
+      if (!drag) {
+        const friction = Math.exp(-dt * 4.7);
+        orbit.yaw = clamp(orbit.yaw + orbit.vy * dt, -1.35, 1.35);
+        orbit.pitch = clamp(orbit.pitch + orbit.vp * dt, -0.92, 0.92);
+        orbit.roll += orbit.vr * dt;
+        orbit.vy *= friction; orbit.vp *= friction; orbit.vr *= friction;
+      }
+      draw(time);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function refresh() {
+    cancelAnimationFrame(frame); last = 0;
+    if (visible && !reduced.matches) frame = requestAnimationFrame(tick);
+    else draw(time);
+  }
+  function point(e) {
+    const r = hero.getBoundingClientRect();
+    return { x: clamp((e.clientX-r.left)/Math.max(1,r.width),0,1), y: clamp((e.clientY-r.top)/Math.max(1,r.height),0,1) };
+  }
+  const interactive = e => e.target?.closest?.('a,button,input,select,textarea,[contenteditable]');
+  function hover(e) { const p = point(e); target.x = p.x * 2 - 1; target.y = p.y * 2 - 1; target.presence = 1; }
+  hero.addEventListener('pointermove', e => {
+    hover(e);
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.distance += Math.hypot(dx, dy);
+    const dt = Math.max(0.012, (e.timeStamp - drag.last) / 1000 || 0.016);
+    const s = CONFIG.dragSensitivity;
+    orbit.yaw = clamp(orbit.yaw + dx*s, -1.35, 1.35);
+    orbit.pitch = clamp(orbit.pitch + dy*s, -0.92, 0.92);
+    orbit.roll += dx*s*0.7 + dy*s*0.35;
+    orbit.vy = clamp(dx*s/dt,-3,3); orbit.vp = clamp(dy*s/dt,-3,3); orbit.vr = clamp((dx*0.7+dy*0.35)*s/dt,-3,3);
+    drag.x = e.clientX; drag.y = e.clientY; drag.last = e.timeStamp;
+  }, {passive:true});
+  hero.addEventListener('pointerdown', e => {
+    if (reduced.matches || interactive(e) || e.button > 0) return;
+    hover(e);
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,last:e.timeStamp,distance:0};
+    orbit.vy = orbit.vp = orbit.vr = 0;
+    hero.setPointerCapture?.(e.pointerId);
+    hero.classList?.add('flow-dragging');
+  }, {passive:true});
+  function endDrag(e, cancel = false) {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!cancel && drag.distance < 8) {
+      const p = point(e);
+      const u = clamp(0.5 + (p.x - 0.62) * width / (4.35 * Math.min(width, height*1.85)*0.39), 0, 1);
+      pulses.push({u,y:p.y,start:time}); if (pulses.length>6) pulses.shift();
+    }
+    drag = null; hero.classList?.remove('flow-dragging');
+    if (hero.hasPointerCapture?.(e.pointerId)) hero.releasePointerCapture(e.pointerId);
+  }
+  hero.addEventListener('pointerup', endDrag);
+  hero.addEventListener('pointercancel', e => {endDrag(e,true);target.x=target.y=target.presence=0;});
+  hero.addEventListener('pointerleave', () => { if (!drag) target.x=target.y=target.presence=0; });
+  new ResizeObserver(resize).observe(hero);
+  new IntersectionObserver(([entry]) => {visible = entry.isIntersecting; refresh();}).observe(hero);
+  reduced.addEventListener('change',refresh);
+  resize(); refresh();
+})();
+</script>
+</body>
+</html>

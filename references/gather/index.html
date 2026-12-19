@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GATHER — scatter me, I gather</title>
+<meta name="description" content="One huge word made of thousands of grains. Move through it and the grains scatter around your hand; click for a gust that blows the whole word apart. Then watch: every grain knows its home, and the word gathers itself back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="stage" aria-label="GATHER. A word made of grains. Move your pointer through it to scatter the grains, click for a gust, and watch the word gather itself back together.">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <h1 id="word">GATHER</h1>
+
+  <p class="meta meta-tl">daily practice — no. 15</p>
+  <p class="meta meta-tr" id="readout">grains 0 · home 100%</p>
+
+  <p id="state" aria-live="polite">gathered</p>
+
+  <p class="meta meta-bl">every grain knows its home</p>
+  <p class="meta meta-br" id="hint">move through it to scatter · click for a gust</p>
+</main>
+<script src="./script.js"></script>
+</body>
+</html>
