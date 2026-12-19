@@ -269,8 +269,8 @@
   function loop(t) {
     if (!running) return;
     // the hand reaches about a quarter of the letter height into the title
-    physics(T.grains, t, 0.032, 0.875, 0.012, Math.max(24, Math.min(60, T.fontPx * 0.27)), 2.6);
-    if (fctx) physics(F.grains, t, 0.03, 0.88, 0.006, Math.max(40, Math.min(70, W * 0.045)), 2.6);
+    physics(T.grains, t, 0.032, 0.875, 0.012, Math.max(42, Math.min(105, T.fontPx * 0.4725)), 2.6);
+    if (fctx) physics(F.grains, t, 0.03, 0.88, 0.006, Math.max(70, Math.min(122.5, W * 0.07875)), 2.6);
     pointer.px = pointer.x; pointer.py = pointer.y;
     drawField();
     drawTitle();
