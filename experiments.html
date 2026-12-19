@@ -76,7 +76,8 @@ done</code></pre>
     <h2 id="benchmarks">Benchmarks</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Benchmark</th><th>Update patterns</th><th>What changes</th></tr></thead>
+        <caption><strong>Table 6:</strong> Sable's benchmarks and their update patterns.</caption>
+          <thead><tr><th>Benchmark</th><th>Update patterns</th><th>What changes</th></tr></thead>
         <tbody>
           <tr><td>Update size</td><td><code>benchmark_2percent</code> … <code>benchmark_10percent</code></td><td>Updates of 2–10% of the pipeline's rules</td></tr>
           <tr><td>Cache size</td><td><code>benchmark_cache_size_50K</code></td><td>A 10%-sized update with 50K packets of traffic instead of 100K</td></tr>
@@ -107,7 +108,8 @@ done</code></pre>
     <p>Each experiment writes two logs to <code>results/</code>:</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Log</th><th>Key lines</th></tr></thead>
+        <caption><strong>Table 7:</strong> The key lines in each experiment's logs.</caption>
+          <thead><tr><th>Log</th><th>Key lines</th></tr></thead>
         <tbody>
           <tr><td><code>sable-&lt;config&gt;-&lt;pattern&gt;.log</code></td><td>
             <code>Number of megaflows in the output</code>: megaflows cached for the base traffic<br>

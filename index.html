@@ -122,13 +122,13 @@
   <div class="container">
     <div class="section-head">
       <h2>Results</h2>
-      <p>Sable against iterative revalidation in OVS and brute-force recomputation, on four pipelines (OFD, PSC, OLS, ANT) and five update patterns (P1–P5).</p>
+      <p>Sable against iterative revalidation in OVS and brute-force recomputation, on four pipelines (OFD, PSC, OLS, ANT) and five update patterns (P1–P5). More details in <a href="references.html">the paper</a>.</p>
     </div>
     <figure>
       <a href="assets/img/fig5-stale-speedup-latency.png"><img src="assets/img/fig5-stale-speedup-latency.png" alt="Stale-cache traffic, time-to-eviction speedup, and per-packet latency of iterative revalidation, brute force, and Sable"></a>
-      <figcaption>(a) Packets processed with stale cache entries at 100 Gbps; (b) speedup in time-to-eviction (TTE) of brute-force recomputation and Sable over iterative revalidation; (c) per-packet forwarding latency.</figcaption>
+      <figcaption><strong>Figure 1:</strong> (a) Packets processed with stale cache entries at 100 Gbps; (b) speedup in time-to-eviction (TTE) of brute-force recomputation and Sable over iterative revalidation; (c) per-packet forwarding latency.</figcaption>
     </figure>
-    <p style="text-align:center"><a class="btn primary" href="getting-started.html#quick-start">Reproduce these figures <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.22 2.97a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06l2.97-2.97H3.75a.75.75 0 010-1.5h7.44L8.22 4.03a.75.75 0 010-1.06z"/></svg></a></p>
+    <p style="text-align:center"><a class="btn primary" href="getting-started.html#quick-start">Reproduce these results <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.22 2.97a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06l2.97-2.97H3.75a.75.75 0 010-1.5h7.44L8.22 4.03a.75.75 0 010-1.06z"/></svg></a></p>
   </div>
 </section>
 
@@ -141,6 +141,7 @@
     <div class="grid two">
       <div class="table-wrap">
         <table>
+          <caption><strong>Table 1:</strong> The five Openflow pipelines and their numbers of tables.</caption>
           <thead><tr><th>Pipeline</th><th>Name</th><th>Tables</th></tr></thead>
           <tbody>
             <tr><td><strong>OFD</strong></td><td>CORD OF-DPA</td><td>10</td></tr>
@@ -153,13 +154,14 @@
       </div>
       <div class="table-wrap">
         <table>
+          <caption><strong>Table 2:</strong> The five end-to-end update patterns, labeled P1–P5 in Figure 1.</caption>
           <thead><tr><th>Pattern</th><th>Update pattern</th></tr></thead>
           <tbody>
-            <tr><td><strong>P1</strong></td><td>security</td></tr>
-            <tr><td><strong>P2</strong></td><td>pruning</td></tr>
-            <tr><td><strong>P3</strong></td><td>recovery</td></tr>
-            <tr><td><strong>P4</strong></td><td>elasticity</td></tr>
-            <tr><td><strong>P5</strong></td><td>telemetry</td></tr>
+            <tr><td><strong>P1</strong></td><td>Security</td></tr>
+            <tr><td><strong>P2</strong></td><td>Pruning</td></tr>
+            <tr><td><strong>P3</strong></td><td>Recovery</td></tr>
+            <tr><td><strong>P4</strong></td><td>Elasticity</td></tr>
+            <tr><td><strong>P5</strong></td><td>Telemetry</td></tr>
           </tbody>
         </table>
       </div>

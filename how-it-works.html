@@ -80,7 +80,8 @@
     <p>The evaluation compares three ways to evict stale entries after an update:</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Technique</th><th>What it does</th><th>Where its time comes from</th></tr></thead>
+        <caption><strong>Table 8:</strong> The three eviction techniques that the evaluation compares.</caption>
+          <thead><tr><th>Technique</th><th>What it does</th><th>Where its time comes from</th></tr></thead>
         <tbody>
           <tr><td>Iterative revalidation</td><td>OVS's revalidator re-checks every cached entry</td><td>OVS logs, measured with <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator">ovs-orchestrator</a></td></tr>
           <tr><td>Brute force</td><td>Revalidates the pipeline's whole flow space, not only the cached flows</td><td>Derived from the OVS logs: the revalidation time per cache entry, multiplied by the size of the flow space (a lower bound: the cross-product of two disjoint tables)</td></tr>
