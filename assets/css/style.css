@@ -54,9 +54,7 @@ p { margin: 0 0 1em; }
   border-bottom: 1px solid var(--hero-line);
 }
 .site-header .container { display: flex; align-items: center; gap: 20px; height: 64px; }
-.brand { display: flex; align-items: center; }
-.brand img { height: 40px; width: 40px; border-radius: 10px; box-shadow: 0 2px 8px rgba(15, 18, 41, 0.25); }
-.site-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.site-nav { display: flex; align-items: center; gap: 2px; margin: 0 auto; }
 .site-nav a { color: var(--hero-ink); font-size: 0.93rem; font-weight: 600; padding: 7px 12px; border-radius: 999px; }
 .site-nav a:hover { background: color-mix(in srgb, var(--hero-ink) 8%, transparent); text-decoration: none; }
 .site-nav a.active { color: #fff; background: var(--gradient); }
