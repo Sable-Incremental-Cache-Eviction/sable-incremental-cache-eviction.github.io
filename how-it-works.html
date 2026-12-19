@@ -54,7 +54,7 @@
     </aside>
   <div class="doc-body">
     <h2 id="megaflow-cache">The megaflow cache</h2>
-    <p>Open vSwitch (OVS) forwards packets through a pipeline of Openflow tables. Running every packet through the whole pipeline is slow, so OVS sends the first packet of a flow through the pipeline in its slow path and caches the result in its datapath as a <strong>megaflow</strong>: a wildcard entry that matches only the header fields the traversal looked at. Later packets that match the entry skip the pipeline.</p>
+    <p>Open vSwitch (OVS) forwards packets through a pipeline of Openflow tables. Running every packet through the whole pipeline is slow, so OVS sends the first packet of a flow through the pipeline in its slow path and caches the result in its datapath as a <strong>megaflow</strong>, a wildcard entry that matches only the header fields the traversal looked at. Later packets that match the entry skip the pipeline.</p>
 
     <h2 id="revalidation">Revalidation in OVS</h2>
     <p>When Openflow rules change, some megaflows no longer match what the pipeline would do. OVS cannot tell which ones, so its revalidator threads dump every datapath flow, translate it again through the updated pipeline, and delete or update the entries whose actions changed. A round takes longer as the cache grows, whatever the size of the update, and packets keep hitting stale entries until it ends.</p>
@@ -67,13 +67,13 @@
     <p>For each pipeline and update pattern, Sable's code generator writes a Rust circuit on Feldera's DBSP from Jinja2 templates. Each distinct combination of matched fields in a table (a <em>wildcard</em>) becomes one input of the circuit, named <code>T&lt;n&gt; WC&lt;m&gt;</code>, and the circuit connects the tables in pipeline order. The generator reads the table and wildcard combinations from the pipeline's datasets, so the circuit's shape follows the ruleset.</p>
 
     <h2 id="deltas">Updates as deltas</h2>
-    <p>Sable feeds the base ruleset and the traffic into the circuit once. After that, a rule update is a delta: the inserted rules enter with weight +1 and the deleted rules with weight −1, and one step of the circuit processes only them. The circuit's output is the set of cached flows whose forwarding the update changes, which are exactly the cache entries to evict.</p>
+    <p>Sable feeds the base ruleset and the traffic into the circuit once. After that, each rule update enters as a delta, with inserted rules at weight +1 and deleted rules at weight −1, and one step of the circuit processes only these rules. The circuit's output is the set of cached flows whose forwarding the update changes, which are exactly the cache entries to evict.</p>
 
     <h2 id="early-eviction">Early eviction</h2>
     <p>An update usually touches only some tables. Once the circuit has processed the last table that receives updates, the invalidated megaflows are already known, so Sable evicts them there, without waiting for the rest of the circuit. The run logs record these early evictions, and the timing logs report the time to update both for the full circuit and with early evictions.</p>
 
     <h2 id="datasets">Datasets and update patterns</h2>
-    <p>Sable's dataset generators take each pipeline's ruleset from the <a href="https://github.com/Sable-Incremental-Cache-Eviction/rulesets">rulesets</a> repository and split it, for every update pattern, into a base ruleset and a set of update rules: how many rules change, in which table, and how they are selected. They also convert the rules into per-table CSVs for the circuit and the traffic trace into packets. Every random choice uses a fixed seed, so the datasets, and every count in the logs, are identical on every machine.</p>
+    <p>Sable's dataset generators take each pipeline's ruleset from the <a href="https://github.com/Sable-Incremental-Cache-Eviction/rulesets">rulesets</a> repository and split it, for every update pattern, into a base ruleset and a set of update rules. The update pattern sets how many rules change, in which table, and how they are selected. They also convert the rules into per-table CSVs for the circuit and the traffic trace into packets. Every random choice uses a fixed seed, so the datasets, and every count in the logs, are identical on every machine.</p>
 
     <h2 id="measuring">What is measured</h2>
     <p>The evaluation compares three ways to evict stale entries after an update:</p>
@@ -83,7 +83,7 @@
           <thead><tr><th>Technique</th><th>What it does</th><th>Where its time comes from</th></tr></thead>
         <tbody>
           <tr><td>Iterative revalidation</td><td>OVS's revalidator re-checks every cached entry</td><td>OVS logs, measured with <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator">ovs-orchestrator</a></td></tr>
-          <tr><td>Brute force</td><td>Revalidates the pipeline's whole flow space, not only the cached flows</td><td>Derived from the OVS logs: the revalidation time per cache entry, multiplied by the size of the flow space (a lower bound: the cross-product of two disjoint tables)</td></tr>
+          <tr><td>Brute force</td><td>Revalidates the pipeline's whole flow space, not only the cached flows</td><td>The OVS revalidation time per cache entry multiplied by the size of the flow space, which we bound from below by the cross-product of two disjoint tables</td></tr>
           <tr><td>Sable</td><td>Processes only the update in the incremental circuit</td><td>Sable's timing logs</td></tr>
         </tbody>
       </table>

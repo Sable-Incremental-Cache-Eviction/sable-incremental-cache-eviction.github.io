@@ -62,7 +62,7 @@
     <p>A run takes a few seconds and the timing extraction 20–55 seconds. Every pipeline has 11 update patterns; <code>ovn-logical-switch</code> has 5 more, for 60 experiments in total.</p>
 
     <h2 id="end-to-end">End-to-end evaluation</h2>
-    <p>The five end-to-end update patterns, <code>security</code>, <code>pruning</code>, <code>recovery</code>, <code>elasticity</code>, and <code>telemetry</code> (P1–P5 in the figures), on all five pipelines:</p>
+    <p>To run the five end-to-end update patterns (<code>security</code>, <code>pruning</code>, <code>recovery</code>, <code>elasticity</code>, and <code>telemetry</code>, labeled P1–P5 in the figures) on all five pipelines:</p>
 <pre><code>for config in pisces-l2l3-acl cord-ofdpa openflow-ttp-l2l3-acl antrea-ovs ovn-logical-switch; do
   for pattern in security pruning recovery elasticity telemetry; do
     make run config=$config update_pattern=$pattern
@@ -100,7 +100,7 @@ done</code></pre>
     <div class="note"><p><code>make run-all-sable-experiments</code> runs and profiles the end-to-end evaluation and the update-size and cache-size benchmarks on all pipelines (55 experiments), but not the traversal benchmark.</p></div>
 
     <h2 id="plotting">Plotting</h2>
-    <p>The <a href="https://github.com/Sable-Incremental-Cache-Eviction/ggplots">ggplots</a> notebooks parse the logs in Python and draw the figures with R and ggplot2 through rpy2. Clone ggplots next to Sable, so that its <code>results/</code> link resolves to <code>../sable/results</code>, and follow the <a href="https://github.com/Sable-Incremental-Cache-Eviction/ggplots#readme">ggplots README</a>: <code>results-e2e</code> and <code>results-bm</code> write CSVs to <code>csv/</code>, and the plot notebooks write 19 PDFs to <code>generated/</code>.</p>
+    <p>The <a href="https://github.com/Sable-Incremental-Cache-Eviction/ggplots">ggplots</a> notebooks parse the logs in Python and draw the figures with R and ggplot2 through rpy2. Clone ggplots next to Sable, so that its <code>results/</code> link resolves to <code>../sable/results</code>, and follow the <a href="https://github.com/Sable-Incremental-Cache-Eviction/ggplots#readme">ggplots README</a>. The <code>results-e2e</code> and <code>results-bm</code> write CSVs to <code>csv/</code>, and the plot notebooks write 19 PDFs to <code>generated/</code>.</p>
 
     <h2 id="logs">Reading the logs</h2>
     <p>Each experiment writes two logs to <code>results/</code>:</p>
@@ -121,9 +121,9 @@ done</code></pre>
     <p>The counts are the same on every machine, because the datasets come from a fixed seed. The times depend on the machine.</p>
 
     <h2 id="ovs-baseline">OVS baseline</h2>
-    <p>The iterative-revalidation times in the figures come from Open vSwitch logs. <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator">ovs-orchestrator</a> measures them on two machines, a switch running our <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs">OVS fork</a>, which logs every revalidation round, and a traffic generator running <a href="https://github.com/gigaflow-vswitch/tgen">tgen</a> with the traffic traces from Gigaflow's artifact. Each experiment:</p>
+    <p>The iterative-revalidation times in the figures come from Open vSwitch logs. <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator">ovs-orchestrator</a> measures them on two machines: a switch running our <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs">OVS fork</a>, which logs every revalidation round, and a traffic generator running <a href="https://github.com/gigaflow-vswitch/tgen">tgen</a> with the traffic traces from Gigaflow's artifact. Each experiment:</p>
     <ol>
-      <li>installs the pipeline's base ruleset: the whole ruleset without the update rules;</li>
+      <li>installs the pipeline's base ruleset, which is the whole ruleset without the update rules;</li>
       <li>sends traffic for 2 minutes, which fills the megaflow cache;</li>
       <li>while the traffic runs, adds the update rules, deletes them, adds them, and deletes them again, 20 seconds apart.</li>
     </ol>
