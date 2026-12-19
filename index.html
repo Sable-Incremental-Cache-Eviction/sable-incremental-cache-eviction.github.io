@@ -68,7 +68,7 @@
 <section class="section">
   <div class="container">
     <div class="section-head">
-      <h2>Rule updates leave stale entries in the cache</h2>
+      <h2>Rule updates leave vSwitch cache entries stale and invalidated!</h2>
       <p>A vSwitch caches the result of each Openflow pipeline traversal as a megaflow, so that later packets of the flow skip the pipeline. When a rule changes, some cached entries become stale and keep forwarding packets the old way until they are evicted.</p>
     </div>
     <div class="grid two">
