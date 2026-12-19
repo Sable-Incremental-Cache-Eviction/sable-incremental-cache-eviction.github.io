@@ -175,8 +175,9 @@
     return { pts: pts, width: off.width };
   }
   // the glyphs on the right side: [height as a fraction of the hero's, tilt in degrees
-  // (positive is clockwise), glyph]; the first is placed lower and the second higher
-  var RIGHT_DELTAS = [[0.42, 12, "δ"], [0.24, -18, "Δ"]];
+  // (positive is clockwise), glyph, nudge right and nudge down after placement, as fractions
+  // of the hero's height]; the first is placed lower and the second higher
+  var RIGHT_DELTAS = [[0.42, 12, "δ", 0.04, 0.06], [0.24, -18, "Δ", -0.045, 0]];
 
   // a deterministic spot for a δ of `height` px, mostly clear of the card and of `taken`
   function placeDelta(height, rects, taken, seed) {
@@ -225,6 +226,7 @@
     RIGHT_DELTAS.forEach(function (spec, k) {
       var h = H * spec[0], spot = placeDelta(h, avoid, taken, 1000 + k * 977);
       taken.push(spot);
+      spot = [spot[0] + H * spec[3], spot[1] + H * spec[4]];
       var a = spec[1] * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
       deltaGlyph(h, spec[2]).pts.forEach(function (p) {
         var x = spot[0] + p[0] * cos - p[1] * sin, y = spot[1] + p[0] * sin + p[1] * cos;
