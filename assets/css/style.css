@@ -218,7 +218,7 @@ p { margin: 0 0 1em; }
 .delta-c { font-weight: 800; color: var(--c2); margin-right: 4px; }
 
 /* stats */
-.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 44px; }
+.stats { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 14px; margin: 0 0 28px; }
 .stat {
   background: var(--hero-card); backdrop-filter: blur(6px); border: 1px solid var(--hero-line);
   border-radius: 14px; padding: 12px 20px; text-align: center;

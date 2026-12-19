@@ -43,6 +43,11 @@
         <h1 class="hero-title">Sable</h1>
         <p class="hero-sub">Incremental Cache Eviction for Modern vSwitches</p>
         <p class="lede">Whenever Openflow rules change, virtual switches (vSwitches) such as Open vSwitch (OVS) must iteratively revalidate their entire megaflow cache to find the stale entries. Sable instead builds on Feldera's DBSP to maintain incremental circuits that process only the changed rules and evict exactly the cache entries they invalidate, an order of magnitude faster.</p>
+        <div class="stats">
+          <div class="stat"><strong>36×</strong><span>fewer stale cache hits</span></div>
+          <div class="stat"><strong>18×</strong><span>faster evictions</span></div>
+          <div class="stat"><strong>8×</strong><span>larger caches supported</span></div>
+        </div>
         <div class="buttons">
           <a class="btn primary" href="getting-started.html">Get started <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.22 2.97a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06l2.97-2.97H3.75a.75.75 0 010-1.5h7.44L8.22 4.03a.75.75 0 010-1.06z"/></svg></a>
           <a class="btn" href="https://github.com/Sable-Incremental-Cache-Eviction/Sable-Artifact-NSDI27">Artifact</a>
@@ -52,14 +57,9 @@
       </div>
       <div class="cache-card" aria-hidden="true">
         <div class="cache-head"><span class="cache-title">megaflow cache</span><div class="update"><span>Rule update</span><span class="delta-r">ΔR</span></div></div>
-        <div class="tiles"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <div class="tiles"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
         <div class="cache-foot"><span class="delta-c">ΔC</span><strong class="evicted-count">0</strong> of <span class="total">24</span> entries evicted</div>
       </div>
-    </div>
-    <div class="stats">
-      <div class="stat"><strong>36×</strong><span>fewer stale cache hits</span></div>
-      <div class="stat"><strong>18×</strong><span>faster evictions</span></div>
-      <div class="stat"><strong>8×</strong><span>larger caches supported</span></div>
     </div>
   </div>
 </section>
