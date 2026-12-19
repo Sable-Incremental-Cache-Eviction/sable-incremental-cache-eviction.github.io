@@ -21,8 +21,8 @@
 
   var TITLE_SHADES = ["#16120f", "#3d1f12", "#7c2d12", "#c2410c", "#ff6a2a"];  // the title gradient
   var TITLE_ACCENT = "#ffc93c";
-  // rust, ember, persimmon, and tangerine, each blended 20% toward the cream background
-  var FIELD_SHADES = ["#96563f", "#ce663a", "#ff8752", "#ffad4a"];
+  // rust, ember, persimmon, and tangerine, each blended 45% toward the cream background
+  var FIELD_SHADES = ["#b78978", "#dd9474", "#ffab85", "#ffc57f"];
   var DELTA_FONT = '600 {size}px "Noto Serif", Georgia, "Times New Roman", serif';
 
   var W = 0, H = 0, dpr = 1;
