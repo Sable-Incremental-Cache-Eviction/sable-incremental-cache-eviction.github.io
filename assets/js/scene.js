@@ -1,7 +1,7 @@
 // Interactive parts of the Sable website:
 //   - --mx and --my (-1..1) on each [data-scene], from the pointer: the background blobs
 //     shift with them, each by its own depth, and the cache card tilts;
-//   - the cache card on the home page: each rule update evicts 1 to 10 random entries.
+//   - the cache card on the home page: each rule update evicts 1 to 6 random entries.
 // With prefers-reduced-motion, nothing moves.
 (function () {
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,7 +46,7 @@
     }
 
     function cycle() {
-      var chosen = pick(1 + Math.floor(Math.random() * 10));
+      var chosen = pick(1 + Math.floor(Math.random() * 6));
       update.classList.add("show");
       setTimeout(function () {
         chosen.forEach(function (b) { b.classList.add("hot"); });
