@@ -21,8 +21,8 @@
 
   var TITLE_SHADES = ["#16120f", "#3d1f12", "#7c2d12", "#c2410c", "#ff6a2a"];  // the title gradient
   var TITLE_ACCENT = "#ffc93c";
-  // rust, ember, persimmon, and tangerine, each blended 45% toward the cream background
-  var FIELD_SHADES = ["#b78978", "#dd9474", "#ffab85", "#ffc57f"];
+  // rust, ember, persimmon, and tangerine, each blended 59% toward the cream background
+  var FIELD_SHADES = ["#c9a597", "#e6ae94", "#ffbfa1", "#ffd29c"];
   var DELTA_FONT = '600 {size}px "Noto Serif", Georgia, "Times New Roman", serif';
 
   var W = 0, H = 0, dpr = 1;
@@ -207,7 +207,7 @@
     var homes = [];
 
     // the left edge: a δ as tall as the hero, about two thirds of it showing
-    var glyph = deltaGlyph(H * 0.94), shift = glyph.width * 0.15;
+    var glyph = deltaGlyph(H * 0.94), shift = glyph.width * 0.1;
     glyph.pts.forEach(function (p) { var x = p[0] + shift; if (x >= 0) homes.push([x, H * 0.5 + p[1]]); });
 
     // the right side: two smaller, tilted δs
