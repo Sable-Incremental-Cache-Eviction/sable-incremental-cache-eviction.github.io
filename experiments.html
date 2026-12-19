@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experiments | Sable</title>
+  <meta name="description" content="Run Sable's end-to-end evaluation and benchmarks, plot the figures, and measure the OVS revalidation baseline.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600&text=%CE%B4&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/scene.js" defer></script>
+  <script src="assets/js/grains.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="Sable home"><img src="assets/img/sable-delta.png" alt="Sable"></a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span></span></label>
+    <nav class="site-nav">
+      <a href="index.html">Home</a>
+      <a href="getting-started.html">Getting Started</a>
+      <a href="installation.html">Installation</a>
+      <a href="experiments.html" class="active">Experiments</a>
+      <a href="how-it-works.html">How It Works</a>
+      <a href="references.html">References</a>
+      <a class="github" href="https://github.com/Sable-Incremental-Cache-Eviction"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero" data-scene>
+  <div class="scene" aria-hidden="true"><div class="blob-wrap d1"><div class="blob"></div></div><div class="blob-wrap d2"><div class="blob"></div></div><div class="blob-wrap d3"><div class="blob"></div></div><div class="blob-wrap d4"><div class="blob"></div></div><div class="grain"></div></div>
+  <div class="container">
+    <h1>Experiments</h1>
+    <p>60 experiments: five pipelines with 11 update patterns each, and five traversal benchmarks on the OVN logical switch.</p>
+  </div>
+</section>
+
+<div class="container doc">
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#experiment">Running an experiment</a>
+      <a href="#end-to-end">End-to-end evaluation</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#plotting">Plotting</a>
+      <a href="#logs">Reading the logs</a>
+      <a href="#ovs-baseline">OVS baseline</a>
+    </aside>
+  <div class="doc-body">
+    <p>All commands run from <code>sable/</code> with the <code>sable</code> conda environment active, after generating the datasets and building Sable (<a href="getting-started.html#quick-start">quick start</a>, step 1). The <a href="https://github.com/Sable-Incremental-Cache-Eviction/sable#readme">Sable README</a> describes every step in detail.</p>
+
+    <h2 id="experiment">Running an experiment</h2>
+    <p>An experiment is one pipeline (<code>config</code>) with one update pattern. It has two steps:</p>
+    <ul class="clean">
+      <li><code>make run</code> loads the base ruleset and traffic, inserts the update rules, deletes them again, and saves a profile of the circuit after each step.</li>
+      <li><code>make sable-timing-profile</code> extracts the time to update (TTU) from those profiles.</li>
+    </ul>
+    <p>A run takes a few seconds and the timing extraction 20–55 seconds. Every pipeline has 11 update patterns; <code>ovn-logical-switch</code> has 5 more, for 60 experiments in total.</p>
+
+    <h2 id="end-to-end">End-to-end evaluation</h2>
+    <p>The five end-to-end update patterns, <code>security</code>, <code>pruning</code>, <code>recovery</code>, <code>elasticity</code>, and <code>telemetry</code> (P1–P5 in the figures), on all five pipelines:</p>
+<pre><code>for config in pisces-l2l3-acl cord-ofdpa openflow-ttp-l2l3-acl antrea-ovs ovn-logical-switch; do
+  for pattern in security pruning recovery elasticity telemetry; do
+    make run config=$config update_pattern=$pattern
+    make sable-timing-profile config=$config update_pattern=$pattern
+  done
+done</code></pre>
+    <p>The artifact runs the 20 of these that the paper's end-to-end figures use, on four pipelines.</p>
+
+    <h2 id="benchmarks">Benchmarks</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Benchmark</th><th>Update patterns</th><th>What changes</th></tr></thead>
+        <tbody>
+          <tr><td>Update size</td><td><code>benchmark_2percent</code> … <code>benchmark_10percent</code></td><td>Updates of 2–10% of the pipeline's rules</td></tr>
+          <tr><td>Cache size</td><td><code>benchmark_cache_size_50K</code></td><td>A 10%-sized update with 50K packets of traffic instead of 100K</td></tr>
+          <tr><td>Traversal</td><td><code>benchmark_skipped_tables_0</code>, <code>_1</code>, <code>_2</code>, <code>_3</code>, <code>_5</code></td><td>The same number of updates at different tables (<code>ovn-logical-switch</code> only)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The update-size and cache-size benchmarks on all pipelines (30 experiments, about 20 minutes):</p>
+<pre><code>for config in pisces-l2l3-acl cord-ofdpa openflow-ttp-l2l3-acl antrea-ovs ovn-logical-switch; do
+  for pattern in benchmark_2percent benchmark_4percent benchmark_6percent benchmark_8percent \
+                 benchmark_10percent benchmark_cache_size_50K; do
+    make run config=$config update_pattern=$pattern
+    make sable-timing-profile config=$config update_pattern=$pattern
+  done
+done</code></pre>
+    <p>The traversal benchmark:</p>
+<pre><code>for pattern in benchmark_skipped_tables_0 benchmark_skipped_tables_1 benchmark_skipped_tables_2 \
+               benchmark_skipped_tables_3 benchmark_skipped_tables_5; do
+  make run config=ovn-logical-switch update_pattern=$pattern
+  make sable-timing-profile config=ovn-logical-switch update_pattern=$pattern
+done</code></pre>
+    <div class="note"><p><code>make run-all-sable-experiments</code> runs and profiles the end-to-end evaluation and the update-size and cache-size benchmarks on all pipelines (55 experiments), but not the traversal benchmark.</p></div>
+
+    <h2 id="plotting">Plotting</h2>
+    <p>The <a href="https://github.com/Sable-Incremental-Cache-Eviction/ggplots">ggplots</a> notebooks parse the logs in Python and draw the figures with R and ggplot2 through rpy2. Clone ggplots next to Sable, so that its <code>results/</code> link resolves to <code>../sable/results</code>, and follow the <a href="https://github.com/Sable-Incremental-Cache-Eviction/ggplots#readme">ggplots README</a>: <code>results-e2e</code> and <code>results-bm</code> write CSVs to <code>csv/</code>, and the plot notebooks write 19 PDFs to <code>generated/</code>.</p>
+
+    <h2 id="logs">Reading the logs</h2>
+    <p>Each experiment writes two logs to <code>results/</code>:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Log</th><th>Key lines</th></tr></thead>
+        <tbody>
+          <tr><td><code>sable-&lt;config&gt;-&lt;pattern&gt;.log</code></td><td>
+            <code>Number of megaflows in the output</code>: megaflows cached for the base traffic<br>
+            <code>Number of megaflow updates after rule insertions</code>: megaflows the update invalidates<br>
+            <code>Early Eviction: T&lt;n&gt; output callback triggered</code>: megaflows evicted early, at the last table that receives updates</td></tr>
+          <tr><td><code>timing-&lt;config&gt;-&lt;pattern&gt;.log</code></td><td>
+            <code>Time-to-Update (TTU)</code> for insertions, for deletions, and their average: for the full circuit, and again <code>with early evictions</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The counts are the same on every machine, because the datasets come from a fixed seed. The times depend on the machine.</p>
+
+    <h2 id="ovs-baseline">OVS baseline</h2>
+    <p>The iterative-revalidation times in the figures come from Open vSwitch logs. <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator">ovs-orchestrator</a> measures them on two machines, a switch running our <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs">OVS fork</a>, which logs every revalidation round, and a traffic generator running <a href="https://github.com/gigaflow-vswitch/tgen">tgen</a> with the traffic traces from Gigaflow's artifact. Each experiment:</p>
+    <ol>
+      <li>installs the pipeline's base ruleset: the whole ruleset without the update rules;</li>
+      <li>sends traffic for 2 minutes, which fills the megaflow cache;</li>
+      <li>while the traffic runs, adds the update rules, deletes them, adds them, and deletes them again, 20 seconds apart.</li>
+    </ol>
+    <p>Each addition and deletion changes the same rules, so the four rounds make the same cache entries stale, and the result is the average revalidation time over the four rounds.</p>
+<pre><code>make run-rounds config=cord-ofdpa update_pattern=pruning   <span class="c"># one experiment</span>
+make run-all                                               <span class="c"># 20 experiments</span>
+make summarize-results                                     <span class="c"># the average revalidation time of each</span></code></pre>
+    <p>The <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator#readme">ovs-orchestrator README</a> covers the testbed, its setup, and the logs in detail. The artifact includes these logs, so reproducing the figures does not require rerunning OVS.</p>
+  </div>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div>Copyright © 2026 NextGArch Lab, University of Michigan</div>
+    <nav>
+      <a href="getting-started.html">Get started</a>
+      <a href="https://github.com/Sable-Incremental-Cache-Eviction/Sable-Artifact-NSDI27">Artifact</a>
+      <a href="https://github.com/Sable-Incremental-Cache-Eviction">GitHub</a>
+      <a href="references.html#cite">Cite</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

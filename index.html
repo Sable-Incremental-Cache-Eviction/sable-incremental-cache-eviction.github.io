@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sable: Incremental Cache Eviction for Modern vSwitches</title>
+  <meta name="description" content="Sable evicts exactly the megaflow cache entries that Openflow rule updates invalidate, an order of magnitude faster than iterative revalidation in Open vSwitch.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600&text=%CE%B4&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/scene.js" defer></script>
+  <script src="assets/js/grains.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="Sable home"><img src="assets/img/sable-delta.png" alt="Sable"></a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span></span></label>
+    <nav class="site-nav">
+      <a href="index.html" class="active">Home</a>
+      <a href="getting-started.html">Getting Started</a>
+      <a href="installation.html">Installation</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="how-it-works.html">How It Works</a>
+      <a href="references.html">References</a>
+      <a class="github" href="https://github.com/Sable-Incremental-Cache-Eviction"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" data-scene>
+  <div class="scene" aria-hidden="true"><div class="blob-wrap d1"><div class="blob"></div></div><div class="blob-wrap d2"><div class="blob"></div></div><div class="blob-wrap d3"><div class="blob"></div></div><div class="blob-wrap d4"><div class="blob"></div></div><canvas class="field"></canvas><canvas class="grains"></canvas><div class="grain"></div></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <a class="badge" href="references.html"><span class="badge-tag">NSDI '27</span>Incremental Cache Eviction for Modern vSwitches <span aria-hidden="true">→</span></a>
+        <h1 class="hero-title">Sable</h1>
+        <p class="hero-sub">Incremental Cache Eviction for Modern vSwitches</p>
+        <p class="lede">Whenever Openflow rules change, virtual switches (vSwitches) such as Open vSwitch (OVS) must iteratively revalidate their entire megaflow cache to find the stale entries. Sable instead builds on Feldera's DBSP to maintain incremental circuits that process only the changed rules and evict exactly the cache entries they invalidate, an order of magnitude faster.</p>
+        <div class="buttons">
+          <a class="btn primary" href="getting-started.html">Get started <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.22 2.97a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06l2.97-2.97H3.75a.75.75 0 010-1.5h7.44L8.22 4.03a.75.75 0 010-1.06z"/></svg></a>
+          <a class="btn" href="https://github.com/Sable-Incremental-Cache-Eviction/Sable-Artifact-NSDI27">Artifact</a>
+          <a class="btn" href="https://github.com/Sable-Incremental-Cache-Eviction"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source code</a>
+          <a class="btn" href="references.html#cite">Cite</a>
+        </div>
+      </div>
+      <div class="cache-card" aria-hidden="true">
+        <div class="cache-head"><span class="cache-title">megaflow cache</span><div class="update"><span>Rule update</span><span class="delta-r">ΔR</span></div></div>
+        <div class="tiles"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <div class="cache-foot"><span class="delta-c">ΔC</span><strong class="evicted-count">0</strong> of <span class="total">24</span> entries evicted</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong>5</strong><span>real-world Openflow pipelines</span></div>
+      <div class="stat"><strong>5</strong><span>update patterns per pipeline</span></div>
+      <div class="stat"><strong>20</strong><span>end-to-end experiments in the artifact</span></div>
+      <div class="stat"><strong>~20 min</strong><span>to reproduce the end-to-end figures</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Rule updates leave stale entries in the cache</h2>
+      <p>A vSwitch caches the result of each Openflow pipeline traversal as a megaflow, so that later packets of the flow skip the pipeline. When a rule changes, some cached entries become stale and keep forwarding packets the old way until they are evicted.</p>
+    </div>
+    <div class="grid two">
+      <div class="card accent-blue">
+        <h3>Iterative revalidation in OVS</h3>
+        <ul class="clean">
+          <li>Re-checks every cached entry against the updated rules, however small the update.</li>
+          <li>With about 96K cached entries, one revalidation round takes hundreds of milliseconds.</li>
+          <li>Packets keep hitting stale entries until the round ends.</li>
+        </ul>
+      </div>
+      <div class="card accent-magenta">
+        <h3>Incremental eviction with Sable</h3>
+        <ul class="clean">
+          <li>Processes only the inserted and deleted rules.</li>
+          <li>Finds exactly the cache entries that the update invalidates, and evicts them an order of magnitude faster.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <h2>How Sable works</h2>
+      <p>Sable treats the megaflow cache as the result of a query over the Openflow rules, and maintains it incrementally with Feldera's DBSP.</p>
+    </div>
+    <div class="grid three">
+      <div class="card">
+        <div class="step-num">1</div>
+        <h3>Compile each pipeline</h3>
+        <p>A code generator turns an Openflow pipeline into a Rust circuit on Feldera's DBSP, with one input for each table and match-field combination.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">2</div>
+        <h3>Stream rule updates as deltas</h3>
+        <p>Inserted rules enter the circuit with weight +1 and deleted rules with weight −1, and the circuit processes only these changes.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">3</div>
+        <h3>Evict exactly the stale entries</h3>
+        <p>The circuit outputs the cached flows whose forwarding the update changes. Sable evicts them as soon as the circuit has processed the last table the update touches.</p>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:28px"><a class="btn" href="how-it-works.html">Read how Sable works →</a></p>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="container">
+    <div class="section-head">
+      <h2>Results</h2>
+      <p>Sable against iterative revalidation in OVS and brute-force recomputation, on four pipelines (OFD, PSC, OLS, ANT) and five update patterns (P1–P5).</p>
+    </div>
+    <figure>
+      <a href="assets/img/fig5-stale-speedup-latency.png"><img src="assets/img/fig5-stale-speedup-latency.png" alt="Stale-cache traffic, time-to-eviction speedup, and per-packet latency of iterative revalidation, brute force, and Sable"></a>
+      <figcaption>(a) Packets processed with stale cache entries at 100 Gbps; (b) speedup in time-to-eviction (TTE) of brute-force recomputation and Sable over iterative revalidation; (c) per-packet forwarding latency.</figcaption>
+    </figure>
+    <p style="text-align:center"><a class="btn primary" href="getting-started.html#quick-start">Reproduce these figures <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.22 2.97a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06-1.06l2.97-2.97H3.75a.75.75 0 010-1.5h7.44L8.22 4.03a.75.75 0 010-1.06z"/></svg></a></p>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <h2>Real-world vSwitch pipelines</h2>
+      <p>The rulesets and traffic traces come from <a href="https://gigaflow-vswitch.github.io/">Gigaflow</a> (ASPLOS '25). Each update pattern decides which rules change: how many, in which table, and how they are selected.</p>
+    </div>
+    <div class="grid two">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pipeline</th><th>Name</th><th>Tables</th></tr></thead>
+          <tbody>
+            <tr><td><strong>OFD</strong></td><td>CORD OF-DPA</td><td>10</td></tr>
+            <tr><td><strong>PSC</strong></td><td>PISCES L2/L3 + ACL</td><td>7</td></tr>
+            <tr><td><strong>OLS</strong></td><td>OVN logical switch</td><td>30</td></tr>
+            <tr><td><strong>ANT</strong></td><td>Antrea</td><td>22</td></tr>
+            <tr><td><strong>OTL</strong></td><td>Openflow TTP L2/L3 + ACL</td><td>8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pattern</th><th>Update pattern</th></tr></thead>
+          <tbody>
+            <tr><td><strong>P1</strong></td><td>security</td></tr>
+            <tr><td><strong>P2</strong></td><td>pruning</td></tr>
+            <tr><td><strong>P3</strong></td><td>recovery</td></tr>
+            <tr><td><strong>P4</strong></td><td>elasticity</td></tr>
+            <tr><td><strong>P5</strong></td><td>telemetry</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Repositories</h2>
+    </div>
+    <div class="grid three">
+      <a class="card accent-magenta" href="https://github.com/Sable-Incremental-Cache-Eviction/Sable-Artifact-NSDI27"><div class="icon">🧪</div><div class="repo">Sable-Artifact-NSDI27</div><p>The official artifact for the NSDI '27 paper; reproduces the end-to-end evaluation.</p></a>
+      <a class="card accent-blue" href="https://github.com/Sable-Incremental-Cache-Eviction/sable"><div class="icon">🦀</div><div class="repo">sable</div><p>Incremental cache eviction for Open vSwitch, built on Feldera's DBSP circuits.</p></a>
+      <a class="card accent-teal" href="https://github.com/Sable-Incremental-Cache-Eviction/rulesets"><div class="icon">🗂️</div><div class="repo">rulesets</div><p>Openflow rulesets, traffic traces, and pipeline configurations that Sable runs on.</p></a>
+      <a class="card accent-amber" href="https://github.com/Sable-Incremental-Cache-Eviction/ggplots"><div class="icon">📊</div><div class="repo">ggplots</div><p>Jupyter notebooks for pretty-plotting Sable's experiment logs.</p></a>
+      <a class="card accent-blue" href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator"><div class="icon">🎛️</div><div class="repo">ovs-orchestrator</div><p>An Ansible-based orchestrator that measures Open vSwitch's revalidation time on a two-machine testbed.</p></a>
+      <a class="card accent-teal" href="https://github.com/Sable-Incremental-Cache-Eviction/ovs"><div class="icon">🔧</div><div class="repo">ovs</div><p>Open vSwitch 2.17 with logging of every megaflow cache revalidation round.</p></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div>Copyright © 2026 NextGArch Lab, University of Michigan</div>
+    <nav>
+      <a href="getting-started.html">Get started</a>
+      <a href="https://github.com/Sable-Incremental-Cache-Eviction/Sable-Artifact-NSDI27">Artifact</a>
+      <a href="https://github.com/Sable-Incremental-Cache-Eviction">GitHub</a>
+      <a href="references.html#cite">Cite</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

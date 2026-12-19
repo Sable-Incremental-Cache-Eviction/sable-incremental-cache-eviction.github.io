@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting Started | Sable</title>
+  <meta name="description" content="Three ways to use Sable: reproduce the end-to-end figures with the artifact, run every experiment with Sable, or measure the OVS baseline.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600&text=%CE%B4&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/scene.js" defer></script>
+  <script src="assets/js/grains.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="Sable home"><img src="assets/img/sable-delta.png" alt="Sable"></a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span></span></label>
+    <nav class="site-nav">
+      <a href="index.html">Home</a>
+      <a href="getting-started.html" class="active">Getting Started</a>
+      <a href="installation.html">Installation</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="how-it-works.html">How It Works</a>
+      <a href="references.html">References</a>
+      <a class="github" href="https://github.com/Sable-Incremental-Cache-Eviction"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero" data-scene>
+  <div class="scene" aria-hidden="true"><div class="blob-wrap d1"><div class="blob"></div></div><div class="blob-wrap d2"><div class="blob"></div></div><div class="blob-wrap d3"><div class="blob"></div></div><div class="blob-wrap d4"><div class="blob"></div></div><div class="grain"></div></div>
+  <div class="container">
+    <h1>Getting Started</h1>
+    <p>The artifact reproduces Figures 4 and 5 on one Linux machine in about 20 minutes.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid three">
+      <a class="card accent-magenta" href="#quick-start">
+        <h3>Quick start</h3>
+        <p>Run the NSDI '27 artifact on one Linux machine: 20 experiments and the end-to-end figures, in about 20 minutes.</p>
+      </a>
+      <a class="card accent-blue" href="experiments.html">
+        <h3>All experiments</h3>
+        <p>Run all 60 Sable experiments, benchmarks included, and plot every figure with ggplots.</p>
+      </a>
+      <a class="card accent-teal" href="experiments.html#ovs-baseline">
+        <h3>OVS baseline</h3>
+        <p>Measure Open vSwitch's revalidation time on two machines with DPDK NICs, using ovs-orchestrator.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="container doc">
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#quick-start">Quick start</a>
+      <a href="#figures">The figures</a>
+      <a href="#results">Reading the results</a>
+      <a href="#tested-environment">Tested environment</a>
+    </aside>
+  <div class="doc-body">
+    <h2 id="quick-start">Quick start with the artifact</h2>
+    <p>The <a href="https://github.com/Sable-Incremental-Cache-Eviction/Sable-Artifact-NSDI27">artifact</a> bundles Sable, its rulesets, and the plotting notebooks as git submodules. Install the prerequisites and clone it first, as described in <a href="installation.html">Installation</a>. Then run three steps from the artifact's root directory.</p>
+
+    <h3>1. Generate the datasets and circuits, and build Sable</h3>
+<pre><code>cd sable
+conda activate sable
+
+for config in cord-ofdpa pisces-l2l3-acl ovn-logical-switch antrea-ovs; do
+  make generate-pipebench-updates-for-sable config=$config      <span class="c"># update and base rulesets</span>
+  make generate-pipebench-pipeline-for-sable config=$config     <span class="c"># per-table CSVs and traffic</span>
+  make sable-generate-code-full-configuration config=$config    <span class="c"># one Rust circuit per update pattern</span>
+done
+
+cargo build --release</code></pre>
+
+    <h3>2. Run the 20 experiments</h3>
+<pre><code>for config in cord-ofdpa pisces-l2l3-acl ovn-logical-switch antrea-ovs; do
+  for pattern in security pruning recovery elasticity telemetry; do
+    make run config=$config update_pattern=$pattern
+    make sable-timing-profile config=$config update_pattern=$pattern
+  done
+done</code></pre>
+
+    <h3>3. Generate the figures</h3>
+<pre><code>cd ../ggplots
+conda activate ggplots
+
+for nb in results-e2e e2e-speedup-and-stale-cache-packets-and-latency e2e-cache-evictions; do
+  jupyter nbconvert --to notebook --execute --inplace \
+    --ExecutePreprocessor.timeout=1800 --ExecutePreprocessor.kernel_name=python3 $nb.ipynb
+done</code></pre>
+
+    <h2 id="figures">The figures</h2>
+    <p>The final PDFs are in <code>Sable-Artifact-NSDI27/ggplots/generated/</code>:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Paper figure</th><th>PDF</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td>Figure 4</td><td><code>sable_cache_evictions.pdf</code></td><td>Cache entries evicted by each update pattern</td></tr>
+          <tr><td>Figure 5 a, b, c</td><td><code>sable_stale_cache_and_speedup_and_latency.pdf</code></td><td>(a) Packets processed with stale cache entries at 100 Gbps; (b) TTE speedup of brute-force recomputation and Sable over iterative revalidation; (c) per-packet forwarding latency</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="results">Reading the results</h2>
+    <ul class="clean">
+      <li>The counts in the logs (rules, updates, evictions, and megaflows) are determined by the datasets, which are generated from a fixed seed.</li>
+      <li>Sable's times are measured on the machine that runs the experiments. Iterative revalidation's times come from OVS logs included in ggplots, so OVS does not need to be rerun.</li>
+      <li>Figure 5c adds random jitter to its latency samples, so it varies slightly between runs.</li>
+    </ul>
+
+    <h2 id="tested-environment">Tested environment</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Component</th><th>Specification</th></tr></thead>
+        <tbody>
+          <tr><td>CPU</td><td>Intel Xeon Gold 6530 @ 2.1 GHz, 32 CPU cores (2 sockets × 16 cores)</td></tr>
+          <tr><td>Memory</td><td>128 GB</td></tr>
+          <tr><td>OS</td><td>Ubuntu 22.04.5 LTS, Linux 5.15</td></tr>
+          <tr><td>Toolchain</td><td>Rust 1.83.0, GCC 11.4.0, conda with Python 3.10</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div>Copyright © 2026 NextGArch Lab, University of Michigan</div>
+    <nav>
+      <a href="getting-started.html">Get started</a>
+      <a href="https://github.com/Sable-Incremental-Cache-Eviction/Sable-Artifact-NSDI27">Artifact</a>
+      <a href="https://github.com/Sable-Incremental-Cache-Eviction">GitHub</a>
+      <a href="references.html#cite">Cite</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

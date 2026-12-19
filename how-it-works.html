@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How It Works | Sable</title>
+  <meta name="description" content="How Sable maintains an incremental circuit per Openflow pipeline on Feldera's DBSP and evicts exactly the cache entries a rule update invalidates.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600&text=%CE%B4&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/scene.js" defer></script>
+  <script src="assets/js/grains.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="Sable home"><img src="assets/img/sable-delta.png" alt="Sable"></a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+    <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span></span></label>
+    <nav class="site-nav">
+      <a href="index.html">Home</a>
+      <a href="getting-started.html">Getting Started</a>
+      <a href="installation.html">Installation</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="how-it-works.html" class="active">How It Works</a>
+      <a href="references.html">References</a>
+      <a class="github" href="https://github.com/Sable-Incremental-Cache-Eviction"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page-hero" data-scene>
+  <div class="scene" aria-hidden="true"><div class="blob-wrap d1"><div class="blob"></div></div><div class="blob-wrap d2"><div class="blob"></div></div><div class="blob-wrap d3"><div class="blob"></div></div><div class="blob-wrap d4"><div class="blob"></div></div><div class="grain"></div></div>
+  <div class="container">
+    <h1>How It Works</h1>
+  </div>
+</section>
+
+<div class="container doc">
+    <aside class="toc">
+      <strong>On this page</strong>
+      <a href="#megaflow-cache">The megaflow cache</a>
+      <a href="#revalidation">Revalidation in OVS</a>
+      <a href="#ivm">Incremental view maintenance</a>
+      <a href="#circuits">One circuit per pipeline</a>
+      <a href="#deltas">Updates as deltas</a>
+      <a href="#early-eviction">Early eviction</a>
+      <a href="#datasets">Datasets and update patterns</a>
+      <a href="#measuring">What is measured</a>
+    </aside>
+  <div class="doc-body">
+    <h2 id="megaflow-cache">The megaflow cache</h2>
+    <p>Open vSwitch (OVS) forwards packets through a pipeline of Openflow tables. Running every packet through the whole pipeline is slow, so OVS sends the first packet of a flow through the pipeline in its slow path and caches the result in its datapath as a <strong>megaflow</strong>: a wildcard entry that matches only the header fields the traversal looked at. Later packets that match the entry skip the pipeline.</p>
+
+    <h2 id="revalidation">Revalidation in OVS</h2>
+    <p>When Openflow rules change, some megaflows no longer match what the pipeline would do. OVS cannot tell which ones, so its revalidator threads dump every datapath flow, translate it again through the updated pipeline, and delete or update the entries whose actions changed. A round takes longer as the cache grows, whatever the size of the update, and packets keep hitting stale entries until it ends.</p>
+    <div class="note"><p>Our <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs">OVS fork</a> logs every revalidation round. In our measurements, each round re-translated nearly all of the roughly 96K cached entries, even when the update changed only a few hundred rules, and took hundreds of milliseconds.</p></div>
+
+    <h2 id="ivm">Incremental view maintenance</h2>
+    <p>The megaflow cache is a function of the Openflow rules and the traffic. Incremental view maintenance keeps the result of such a function up to date by processing only the changes to its inputs. Sable uses Feldera's <a href="https://github.com/feldera/feldera">DBSP</a> (<a href="https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf">paper</a>), which represents each collection as a Z-set, where every element carries a weight (+1 for an insertion, −1 for a deletion), and composes incremental operators into circuits.</p>
+
+    <h2 id="circuits">One circuit per pipeline</h2>
+    <p>For each pipeline and update pattern, Sable's code generator writes a Rust circuit on Feldera's DBSP from Jinja2 templates. Each distinct combination of matched fields in a table (a <em>wildcard</em>) becomes one input of the circuit, named <code>T&lt;n&gt; WC&lt;m&gt;</code>, and the circuit connects the tables in pipeline order. The generator reads the table and wildcard combinations from the pipeline's datasets, so the circuit's shape follows the ruleset.</p>
+
+    <h2 id="deltas">Updates as deltas</h2>
+    <p>Sable feeds the base ruleset and the traffic into the circuit once. After that, a rule update is a delta: the inserted rules enter with weight +1 and the deleted rules with weight −1, and one step of the circuit processes only them. The circuit's output is the set of cached flows whose forwarding the update changes, which are exactly the cache entries to evict.</p>
+
+    <h2 id="early-eviction">Early eviction</h2>
+    <p>An update usually touches only some tables. Once the circuit has processed the last table that receives updates, the invalidated megaflows are already known, so Sable evicts them there, without waiting for the rest of the circuit. The run logs record these early evictions, and the timing logs report the time to update both for the full circuit and with early evictions.</p>
+
+    <h2 id="datasets">Datasets and update patterns</h2>
+    <p>Sable's dataset generators take each pipeline's ruleset from the <a href="https://github.com/Sable-Incremental-Cache-Eviction/rulesets">rulesets</a> repository and split it, for every update pattern, into a base ruleset and a set of update rules: how many rules change, in which table, and how they are selected. They also convert the rules into per-table CSVs for the circuit and the traffic trace into packets. Every random choice uses a fixed seed, so the datasets, and every count in the logs, are identical on every machine.</p>
+
+    <h2 id="measuring">What is measured</h2>
+    <p>The evaluation compares three ways to evict stale entries after an update:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Technique</th><th>What it does</th><th>Where its time comes from</th></tr></thead>
+        <tbody>
+          <tr><td>Iterative revalidation</td><td>OVS's revalidator re-checks every cached entry</td><td>OVS logs, measured with <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator">ovs-orchestrator</a></td></tr>
+          <tr><td>Brute force</td><td>Revalidates the pipeline's whole flow space, not only the cached flows</td><td>Derived from the OVS logs: the revalidation time per cache entry, multiplied by the size of the flow space (a lower bound: the cross-product of two disjoint tables)</td></tr>
+          <tr><td>Sable</td><td>Processes only the update in the incremental circuit</td><td>Sable's timing logs</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>From these times, the figures derive the time to evict stale entries (TTE), the packets that hit stale entries at 100 Gbps in the meantime, and the per-packet forwarding latency. See <a href="index.html#results">the results</a>.</p>
+  </div>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div>Copyright © 2026 NextGArch Lab, University of Michigan</div>
+    <nav>
+      <a href="getting-started.html">Get started</a>
+      <a href="https://github.com/Sable-Incremental-Cache-Eviction/Sable-Artifact-NSDI27">Artifact</a>
+      <a href="https://github.com/Sable-Incremental-Cache-Eviction">GitHub</a>
+      <a href="references.html#cite">Cite</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
