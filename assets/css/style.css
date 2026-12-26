@@ -371,7 +371,7 @@ pre .c { color: #8f96b3; }
   .hero-sub { font-size: 1.2rem; margin-bottom: 12px; }
   .phone-br { display: inline; }
   .lede { font-size: 1rem; }
-  .field { opacity: 0.35; }
+  .field { display: none; }
 
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 22px; }
   .stat { padding: 10px 6px; border-radius: 12px; }

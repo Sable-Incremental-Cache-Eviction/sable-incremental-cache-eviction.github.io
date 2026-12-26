@@ -19,6 +19,9 @@
   var fctx = fieldCanvas ? fieldCanvas.getContext("2d") : null;
   if (!tctx) return;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // phones get no δ field: the CSS hides its canvas, and this skips building and animating it
+  var phone = window.matchMedia("(max-width: 640px)");
+  function fieldOn() { return !!fctx && !phone.matches; }
 
   var TITLE_SHADES = ["#16120f", "#3d1f12", "#7c2d12", "#c2410c", "#ff6a2a"];  // the title gradient
   var TITLE_ACCENT = "#ffc93c";
@@ -206,7 +209,7 @@
   }
 
   function buildField() {
-    if (!fctx) return;
+    if (!fieldOn()) return;
     var hr = hero.getBoundingClientRect(), card = hero.querySelector(".cache-card");
     var homes = [];
 
@@ -246,7 +249,7 @@
   }
 
   function drawField() {
-    if (!fctx) return;
+    if (!fieldOn()) return;
     fctx.clearRect(0, 0, W, H);
     fillBuckets(fctx, F.buckets, FIELD_SHADES);
   }
@@ -258,7 +261,7 @@
     W = hr.width; H = hr.height;
     dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     sizeCanvas(titleCanvas, tctx);
-    if (fctx) sizeCanvas(fieldCanvas, fctx);
+    if (fieldOn()) sizeCanvas(fieldCanvas, fctx);
     if (!buildTitle()) return;
     buildField();
     hero.classList.add("grains-live");
@@ -270,7 +273,7 @@
     if (!running) return;
     // the hand reaches about a quarter of the letter height into the title
     physics(T.grains, t, 0.032, 0.875, 0.012, Math.max(42, Math.min(105, T.fontPx * 0.4725)), 2.6);
-    if (fctx) physics(F.grains, t, 0.03, 0.88, 0.006, Math.max(70, Math.min(122.5, W * 0.07875)), 2.6);
+    if (fieldOn()) physics(F.grains, t, 0.03, 0.88, 0.006, Math.max(70, Math.min(122.5, W * 0.07875)), 2.6);
     pointer.px = pointer.x; pointer.py = pointer.y;
     drawField();
     drawTitle();
