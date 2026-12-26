@@ -103,12 +103,12 @@ done</code></pre>
     <h2 id="figures">The figures</h2>
     <p>The final PDFs are in <code>Sable-Artifact-NSDI27/ggplots/generated/</code>:</p>
     <div class="table-wrap">
-      <table>
+      <table class="stack">
         <caption><strong>Table 3:</strong> The PDFs that the artifact writes, and the paper figures they reproduce.</caption>
           <thead><tr><th>Paper figure</th><th>PDF</th><th>Contents</th></tr></thead>
         <tbody>
-          <tr><td>Figure 4</td><td><code>sable_cache_evictions.pdf</code></td><td>Cache entries evicted by each update pattern</td></tr>
-          <tr><td>Figure 5 a, b, c</td><td><code>sable_stale_cache_and_speedup_and_latency.pdf</code></td><td>(a) Packets processed with stale cache entries at 100 Gbps; (b) TTE speedup of brute-force recomputation and Sable over iterative revalidation; (c) per-packet forwarding latency</td></tr>
+          <tr><td data-label="Paper figure">Figure 4</td><td data-label="PDF"><code>sable_cache_evictions.pdf</code></td><td data-label="Contents">Cache entries evicted by each update pattern</td></tr>
+          <tr><td data-label="Paper figure">Figure 5 a, b, c</td><td data-label="PDF"><code>sable_stale_cache_and_speedup_and_latency.pdf</code></td><td data-label="Contents">(a) Packets processed with stale cache entries at 100 Gbps; (b) TTE speedup of brute-force recomputation and Sable over iterative revalidation; (c) per-packet forwarding latency</td></tr>
         </tbody>
       </table>
     </div>
@@ -122,14 +122,14 @@ done</code></pre>
 
     <h2 id="tested-environment">Tested environment</h2>
     <div class="table-wrap">
-      <table>
+      <table class="stack">
         <caption><strong>Table 4:</strong> The machine on which we tested the artifact.</caption>
           <thead><tr><th>Component</th><th>Specification</th></tr></thead>
         <tbody>
-          <tr><td>CPU</td><td>Intel Xeon Gold 6530 @ 2.1 GHz, 32 CPU cores (2 sockets × 16 cores)</td></tr>
-          <tr><td>Memory</td><td>128 GB</td></tr>
-          <tr><td>OS</td><td>Ubuntu 22.04.5 LTS, Linux 5.15</td></tr>
-          <tr><td>Toolchain</td><td>Rust 1.83.0, GCC 11.4.0, conda with Python 3.10</td></tr>
+          <tr><td data-label="Component">CPU</td><td data-label="Specification">Intel Xeon Gold 6530 @ 2.1 GHz, 32 CPU cores (2 sockets × 16 cores)</td></tr>
+          <tr><td data-label="Component">Memory</td><td data-label="Specification">128 GB</td></tr>
+          <tr><td data-label="Component">OS</td><td data-label="Specification">Ubuntu 22.04.5 LTS, Linux 5.15</td></tr>
+          <tr><td data-label="Component">Toolchain</td><td data-label="Specification">Rust 1.83.0, GCC 11.4.0, conda with Python 3.10</td></tr>
         </tbody>
       </table>
     </div>

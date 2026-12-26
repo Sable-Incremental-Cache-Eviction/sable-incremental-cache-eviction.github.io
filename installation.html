@@ -95,14 +95,14 @@ ls -l ggplots/results            <span class="c"># results -> ../sable/results</
 
     <h2 id="troubleshooting">Troubleshooting</h2>
     <div class="table-wrap">
-      <table>
+      <table class="stack">
         <caption><strong>Table 5:</strong> Common setup problems and their fixes.</caption>
           <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
         <tbody>
-          <tr><td><code>CondaToSNonInteractiveError</code></td><td>Use Miniforge, or run <code>conda tos accept</code>.</td></tr>
-          <tr><td><code>cargo --version</code> is not 1.83.0</td><td>Run it from inside <code>sable/</code>, where <code>rust-toolchain.toml</code> selects 1.83.0.</td></tr>
-          <tr><td>The code generator fails with <code>no such command: fmt</code></td><td>Install the nightly toolchain with <code>rustfmt</code> (step 2).</td></tr>
-          <tr><td>An empty <code>sable/</code> or <code>ggplots/</code> directory</td><td>Run <code>git submodule update --init --recursive</code>.</td></tr>
+          <tr><td data-label="Symptom"><code>CondaToSNonInteractiveError</code></td><td data-label="Fix">Use Miniforge, or run <code>conda tos accept</code>.</td></tr>
+          <tr><td data-label="Symptom"><code>cargo --version</code> is not 1.83.0</td><td data-label="Fix">Run it from inside <code>sable/</code>, where <code>rust-toolchain.toml</code> selects 1.83.0.</td></tr>
+          <tr><td data-label="Symptom">The code generator fails with <code>no such command: fmt</code></td><td data-label="Fix">Install the nightly toolchain with <code>rustfmt</code> (step 2).</td></tr>
+          <tr><td data-label="Symptom">An empty <code>sable/</code> or <code>ggplots/</code> directory</td><td data-label="Fix">Run <code>git submodule update --init --recursive</code>.</td></tr>
         </tbody>
       </table>
     </div>

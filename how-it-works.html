@@ -78,13 +78,13 @@
     <h2 id="measuring">What is measured</h2>
     <p>The evaluation compares three ways to evict stale entries after an update:</p>
     <div class="table-wrap">
-      <table>
+      <table class="stack">
         <caption><strong>Table 8:</strong> The three eviction techniques that the evaluation compares.</caption>
           <thead><tr><th>Technique</th><th>What it does</th><th>Where its time comes from</th></tr></thead>
         <tbody>
-          <tr><td>Iterative revalidation</td><td>OVS's revalidator re-checks every cached entry</td><td>OVS logs, measured with <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator">ovs-orchestrator</a></td></tr>
-          <tr><td>Brute force</td><td>Revalidates the pipeline's whole flow space, not only the cached flows</td><td>The OVS revalidation time per cache entry multiplied by the size of the flow space, which we bound from below by the cross-product of two disjoint tables</td></tr>
-          <tr><td>Sable</td><td>Processes only the update in the incremental circuit</td><td>Sable's timing logs</td></tr>
+          <tr><td data-label="Technique">Iterative revalidation</td><td data-label="What it does">OVS's revalidator re-checks every cached entry</td><td data-label="Where its time comes from">OVS logs, measured with <a href="https://github.com/Sable-Incremental-Cache-Eviction/ovs-orchestrator">ovs-orchestrator</a></td></tr>
+          <tr><td data-label="Technique">Brute force</td><td data-label="What it does">Revalidates the pipeline's whole flow space, not only the cached flows</td><td data-label="Where its time comes from">The OVS revalidation time per cache entry multiplied by the size of the flow space, which we bound from below by the cross-product of two disjoint tables</td></tr>
+          <tr><td data-label="Technique">Sable</td><td data-label="What it does">Processes only the update in the incremental circuit</td><td data-label="Where its time comes from">Sable's timing logs</td></tr>
         </tbody>
       </table>
     </div>
