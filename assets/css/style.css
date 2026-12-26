@@ -154,6 +154,7 @@ p { margin: 0 0 1em; }
 }
 @keyframes shimmer { from { background-position: 0% 50%; } to { background-position: 60% 50%; } }
 
+.phone-br { display: none; }
 .hero-sub { font-size: clamp(1.2rem, 2.2vw, 1.5rem); font-weight: 700; color: var(--hero-ink); letter-spacing: -0.015em; margin: 0 0 16px; }
 .hero .lede { font-size: 1.07rem; color: var(--hero-muted); margin: 0 0 28px; max-width: 600px; }
 .hero .buttons { justify-content: flex-start; }
@@ -368,6 +369,7 @@ pre .c { color: #8f96b3; }
   .page-hero { padding: 84px 0 26px; }
   .hero-title { font-size: 23vw; margin: 18px 0 10px; }
   .hero-sub { font-size: 1.2rem; margin-bottom: 12px; }
+  .phone-br { display: inline; }
   .lede { font-size: 1rem; }
   .field { opacity: 0.35; }
 
